@@ -1,33 +1,19 @@
-from database import Database
 from models.funcionario import Funcionario
-import hashlib
+from database import Database
 
 class FuncionarioDAO:
     def __init__(self):
         self.db = Database()
-        self.conn = self.db.get_connection()
-    
-    def insert(self, funcionario):
-        cursor = self.conn.cursor()
-        sql = """INSERT INTO funcionario (nome, data_efetivacao, biometria, senha_hash, id_cargo, id_area)
-                 VALUES (%s, %s, %s, %s, %s, %s)"""
-        
-        # Hash da senha (simplificado)
-        senha_hash = hashlib.sha256(funcionario.senha_hash.encode()).hexdigest()
-        
-        val = (
-            funcionario.nome,
-            funcionario.data_efetivacao,
-            funcionario.biometria,
-            senha_hash,
-            funcionario.id_cargo,
-            funcionario.id_area
-        )
-        cursor.execute(sql, val)
-        self.conn.commit()
-        return cursor.lastrowid
-    
+
+    def insert(self, funcionario: Funcionario):
+        query = "INSERT INTO funcionario (nome_funcionario, cargo_id, area_id) VALUES (%s, %s, %s)"
+        values = (funcionario.nome_funcionario, funcionario.cargo_id, funcionario.area_id)
+        self.db.execute_query(query, values)
+
     def select_all(self):
-        cursor = self.conn.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM funcionario")
-        return cursor.fetchall()
+        query = "SELECT * FROM funcionario"
+        results = self.db.fetch_all(query)
+        return [
+            Funcionario(id_funcionario=row[0], nome_funcionario=row[1], cargo_id=row[2], area_id=row[3])
+            for row in results
+        ]

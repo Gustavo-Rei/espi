@@ -1,13 +1,10 @@
-from datetime import datetime
-
 class ColetaDados:
-    def __init__(self, id_coleta=None, id_funcionario=None, id_epi=None, 
-                 data_evento=None, tipo_evento=None):
+    def __init__(self, id_coleta=None, funcionario_id=None, epi_id=None, data_entrega=None, data_devolucao=None):
         self.id_coleta = id_coleta
-        self.id_funcionario = id_funcionario
-        self.id_epi = id_epi
-        self.data_evento = data_evento or datetime.now()
-        self.tipo_evento = tipo_evento  # 'retirada' ou 'devolucao'
-    
+        self.funcionario_id = funcionario_id
+        self.epi_id = epi_id
+        self.data_entrega = data_entrega
+        self.data_devolucao = data_devolucao
+
     def __str__(self):
-        return f"Coleta: {self.tipo_evento} em {self.data_evento}"
+        return f"Coleta - Func: {self.funcionario_id}, EPI: {self.epi_id}, Entrega: {self.data_entrega}"

@@ -1,20 +1,16 @@
-from database import Database
 from models.cargo import Cargo
+from database import Database
 
 class CargoDAO:
     def __init__(self):
         self.db = Database()
-        self.conn = self.db.get_connection()
-    
-    def insert(self, cargo):
-        cursor = self.conn.cursor()
-        sql = "INSERT INTO cargo (nome_cargo) VALUES (%s)"
-        val = (cargo.nome_cargo,)
-        cursor.execute(sql, val)
-        self.conn.commit()
-        return cursor.lastrowid
-    
+
+    def insert(self, cargo: Cargo):
+        query = "INSERT INTO cargo (nome_cargo) VALUES (%s)"
+        values = (cargo.nome_cargo,)
+        self.db.execute_query(query, values)
+
     def select_all(self):
-        cursor = self.conn.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM cargo")
-        return cursor.fetchall()
+        query = "SELECT * FROM cargo"
+        results = self.db.fetch_all(query)
+        return [Cargo(id_cargo=row[0], nome_cargo=row[1]) for row in results]

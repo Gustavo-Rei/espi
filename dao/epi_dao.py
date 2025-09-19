@@ -1,30 +1,19 @@
-from database import Database
 from models.epi import Epi
+from database import Database
 
 class EpiDAO:
     def __init__(self):
         self.db = Database()
-        self.conn = self.db.get_connection()
-    
-    def insert(self, epi):
-        cursor = self.conn.cursor()
-        sql = """INSERT INTO epi (id_tipo_epi, ca, fabricante, marca, modelo, tamanho, data_fabricacao, data_validade)
-                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"""
-        val = (
-            epi.id_tipo_epi,
-            epi.ca,
-            epi.fabricante,
-            epi.marca,
-            epi.modelo,
-            epi.tamanho,
-            epi.data_fabricacao,
-            epi.data_validade
-        )
-        cursor.execute(sql, val)
-        self.conn.commit()
-        return cursor.lastrowid
-    
+
+    def insert(self, epi: Epi):
+        query = "INSERT INTO epi (nome_epi, ca, validade, tipo_id) VALUES (%s, %s, %s, %s)"
+        values = (epi.nome_epi, epi.ca, epi.validade, epi.tipo_id)
+        self.db.execute_query(query, values)
+
     def select_all(self):
-        cursor = self.conn.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM epi")
-        return cursor.fetchall()
+        query = "SELECT * FROM epi"
+        results = self.db.fetch_all(query)
+        return [
+            Epi(id_epi=row[0], nome_epi=row[1], ca=row[2], validade=row[3], tipo_id=row[4])
+            for row in results
+        ]

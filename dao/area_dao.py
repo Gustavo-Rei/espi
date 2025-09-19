@@ -1,20 +1,16 @@
-from database import Database
 from models.area import Area
+from database import Database
 
 class AreaDAO:
     def __init__(self):
         self.db = Database()
-        self.conn = self.db.get_connection()
-    
-    def insert(self, area):
-        cursor = self.conn.cursor()
-        sql = "INSERT INTO area (nome_area) VALUES (%s)"
-        val = (area.nome_area,)
-        cursor.execute(sql, val)
-        self.conn.commit()
-        return cursor.lastrowid
-    
+
+    def insert(self, area: Area):
+        query = "INSERT INTO area (nome_area) VALUES (%s)"
+        values = (area.nome_area,)
+        self.db.execute_query(query, values)
+
     def select_all(self):
-        cursor = self.conn.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM area")
-        return cursor.fetchall()
+        query = "SELECT * FROM area"
+        results = self.db.fetch_all(query)
+        return [Area(id_area=row[0], nome_area=row[1]) for row in results]

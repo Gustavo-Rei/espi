@@ -1,26 +1,25 @@
-from database import Database
 from models.coleta_dados import ColetaDados
+from database import Database
 
 class ColetaDadosDAO:
     def __init__(self):
         self.db = Database()
-        self.conn = self.db.get_connection()
-    
-    def insert(self, coleta):
-        cursor = self.conn.cursor()
-        sql = """INSERT INTO coleta_dados (id_funcionario, id_epi, data_evento, tipo_evento)
-                 VALUES (%s, %s, %s, %s)"""
-        val = (
-            coleta.id_funcionario,
-            coleta.id_epi,
-            coleta.data_evento,
-            coleta.tipo_evento
-        )
-        cursor.execute(sql, val)
-        self.conn.commit()
-        return cursor.lastrowid
-    
+
+    def insert(self, coleta: ColetaDados):
+        query = "INSERT INTO coleta_dados (funcionario_id, epi_id, data_entrega, data_devolucao) VALUES (%s, %s, %s, %s)"
+        values = (coleta.funcionario_id, coleta.epi_id, coleta.data_entrega, coleta.data_devolucao)
+        self.db.execute_query(query, values)
+
     def select_all(self):
-        cursor = self.conn.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM coleta_dados")
-        return cursor.fetchall()
+        query = "SELECT * FROM coleta_dados"
+        results = self.db.fetch_all(query)
+        return [
+            ColetaDados(
+                id_coleta=row[0],
+                funcionario_id=row[1],
+                epi_id=row[2],
+                data_entrega=row[3],
+                data_devolucao=row[4]
+            )
+            for row in results
+        ]
